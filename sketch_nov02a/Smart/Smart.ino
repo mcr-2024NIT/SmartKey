@@ -9,19 +9,55 @@ const char* password = "61725157";
 WiFiServer server(5000);
 WiFiClient client;
 
+//リードスイッチ設定
+const int LIMIT_PIN = D2;
+int flag;
+
+//閉まってない許容時間
+//const unsigned int OPEN_LIMIT = 300000;//ミリ秒
+const unsigned int OPEN_LIMIT = 10000;
+
+//時間取得
+unsigned long startTime = 0;
+
+//状態など
+bool alarmSent = false;
+
 // サーボ設定
 Servo myServo;
 
 const int SERVO_PIN = D1;
 
 // サーボ角度
-int currentAngle = 180;
+int currentAngle = 90;
 
 // 最初は安全のため可動範囲を制限
-const int MIN_ANGLE = 0;
-const int MAX_ANGLE = 180;//最大値、最小値、サーボの角度（初期値）を調整して直す。他はたぶん大丈夫。
+const int MIN_ANGLE = 90;
+const int MAX_ANGLE = 270;
+const int MIDDLE_ANGLE = 180;
 // 受信データ
 String receiveData = "";
+
+
+//時間管理関数
+bool Timecount(void) {
+  unsigned long time_now = millis();
+  //Serial.println(digitalRead(LIMIT_PIN));
+  
+
+  if(digitalRead(LIMIT_PIN) != HIGH){
+    alarmSent = false;
+    startTime = millis();
+    return false;
+  }
+
+  if (time_now - startTime >= OPEN_LIMIT && alarmSent == false) {
+    alarmSent = true;
+    return true;
+  }
+
+  return false;
+}
 
 
 // サーボ制御関数
@@ -31,6 +67,8 @@ void moveServo(int angle) {
   angle = constrain(angle, MIN_ANGLE, MAX_ANGLE);
 
   myServo.write(angle);
+  delay(1000);
+  myServo.write(MIDDLE_ANGLE);
 
   currentAngle = angle;
 
@@ -41,6 +79,7 @@ void moveServo(int angle) {
 
 // コマンド処理
 String processCommand(String command) {
+  Serial.println(command);
 
   command.trim();
 
@@ -86,6 +125,9 @@ String processCommand(String command) {
 
 void setup() {
 
+  startTime = millis();
+  pinMode(LIMIT_PIN, INPUT_PULLUP);
+
   Serial.begin(115200);
   delay(1000);
 
@@ -126,17 +168,32 @@ void setup() {
 
 void loop() {
 
+  int handan;
+
   // PCからの接続確認
   if (!client || !client.connected()) {
 
     client = server.available();
 
     if (client) {
-      Serial.println("PC Connected!");
-      receiveData = "";
+      if (client && client.connected()) {
+        Serial.println("PC Connected!");
+        receiveData = "";
+      }
     }
   }
 
+  //kaihou jikan no kanri
+  
+  flag = Timecount();
+
+  if(flag){
+    if (client && client.connected()) {
+      client.println("ALARM");
+      startTime = millis();
+    }
+  }
+  
   // PCからのデータ受信
   if (client && client.connected()) {
 

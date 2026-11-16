@@ -15,7 +15,7 @@ intents.message_content = True
 client = discord.Client(intents=intents)
 
 # XIAO ESP32-S3設定
-ESP32_IP = "192.168.0.156"  # 実際のIPアドレスに変更
+ESP32_IP = "192.168.0.156"# 実際のIPアドレスに変更
 ESP32_PORT = 5000
 
 # 同時通信を防ぐ
@@ -48,7 +48,7 @@ async def send_to_esp32(message):
             return response.decode("utf-8").strip()
 
         except Exception as e:
-            print("TCP Error:", e)
+            print("TCP Error", e)
             return None
 
 
@@ -57,7 +57,7 @@ async def send_to_esp32(message):
 async def on_ready():
 
     print("Discordログインしました")
-    print("Bot:", client.user)
+    print(f"Bot: {client.user}")
 
 
 # メッセージ受信時
@@ -67,7 +67,7 @@ async def on_message(message):
     if message.author.bot:
         return
 
-    print("Discord:", repr(message.content))
+    print("Discord", repr(message.content))
 
     # あけて
     if message.content == "あけて":
@@ -76,7 +76,7 @@ async def on_message(message):
 
         if response:
             await message.channel.send(
-                f"{response}"
+                f'{response}'
             )
         else:
             await message.channel.send(
@@ -90,7 +90,7 @@ async def on_message(message):
 
         if response:
             await message.channel.send(
-                f"ESP32からの返信: {response}"
+                f'ESP32からの返信: {response}'
             )
         else:
             await message.channel.send(
