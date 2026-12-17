@@ -3,7 +3,7 @@
 
 // Wi-Fi設定
 const char* ssid = "TP-Link_7CC4";
-const char* password = "61725157";
+const char* password = "";
 
 // TCPサーバー
 WiFiServer server(5000);
